@@ -1,0 +1,157 @@
+<resources>
+    <string name="app_name">Shizuku Security</string>
+
+    <!-- Navegación -->
+    <string name="nav_home">Inicio</string>
+    <string name="nav_audit">Auditoría</string>
+    <string name="nav_optimize">Optimización</string>
+    <string name="nav_apps">Aplicaciones</string>
+    <string name="nav_sleep_freeze">Dormir y congelar</string>
+    <string name="nav_energy">Energía</string>
+    <string name="nav_history_settings">Historial y ajustes</string>
+
+    <!-- Conexión Shizuku -->
+    <string name="shizuku_status_title">Motor Shizuku</string>
+    <string name="shizuku_not_installed">Shizuku no está instalado</string>
+    <string name="shizuku_service_stopped">El servicio Shizuku está detenido</string>
+    <string name="shizuku_permission_needed">Autorización pendiente</string>
+    <string name="shizuku_connected_adb">Conectado mediante ADB (UID 2000)</string>
+    <string name="shizuku_connected_root">Conectado mediante Root (UID 0)</string>
+    <string name="shizuku_binding">Conectando UserService…</string>
+    <string name="shizuku_authorize">Autorizar</string>
+    <string name="shizuku_reconnect">Reconectar</string>
+    <string name="shizuku_open_app">Abrir Shizuku</string>
+    <string name="shizuku_no_shizuku_mode">Modo sin Shizuku activo. Las modificaciones privilegiadas no están disponibles hasta iniciar y autorizar Shizuku.</string>
+
+    <!-- Clasificación de capacidades -->
+    <string name="cap_available">DISPONIBLE</string>
+    <string name="cap_oem_limited">LIMITADO POR FABRICANTE</string>
+    <string name="cap_android_blocked">BLOQUEADO POR ANDROID</string>
+    <string name="cap_shizuku_required">REQUIERE SHIZUKU</string>
+
+    <!-- Acciones comunes -->
+    <string name="action_refresh">Actualizar</string>
+    <string name="action_apply">Aplicar</string>
+    <string name="action_restore">Restaurar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_confirm">Confirmar</string>
+    <string name="action_open_settings">Abrir ajustes</string>
+    <string name="action_grant_usage">Conceder acceso de uso</string>
+    <string name="action_grant_overlay">Conceder superposición</string>
+    <string name="action_search_apps">Buscar paquetes instalados…</string>
+    <string name="action_uninstall">Desinstalar</string>
+    <string name="action_uninstall_confirm_title">Confirmar desinstalación</string>
+    <string name="action_uninstall_confirm_msg">¿Abrir el desinstalador del sistema para %1$s (%2$s)? Las reglas se limpiarán o conservarán según tu preferencia de reinstalación.</string>
+    <string name="action_app_info">Info de app</string>
+    <string name="action_exclude">Excluir</string>
+    <string name="action_manage">Gestionar</string>
+    <string name="action_view_all">Ver todo</string>
+    <string name="action_clear">Limpiar</string>
+    <string name="action_remove">Quitar</string>
+    <string name="action_delete">Eliminar</string>
+
+    <!-- Resultados -->
+    <string name="outcome_success">Ejecutado correctamente</string>
+    <string name="outcome_partial">Ejecutado parcialmente</string>
+    <string name="outcome_blocked">Bloqueado</string>
+    <string name="outcome_unsupported">No compatible</string>
+    <string name="outcome_cancelled">Cancelado</string>
+    <string name="outcome_system_error">Error del sistema</string>
+
+    <!-- Menú flotante -->
+    <string name="floating_channel_name">Menú flotante de acceso rápido</string>
+    <string name="floating_channel_desc">Permite abrir temporalmente aplicaciones restringidas</string>
+    <string name="floating_notif_title">Menú rápido Shizuku Security</string>
+    <string name="floating_notif_text">Toca para gestionar o reactivar apps restringidas</string>
+    <string name="floating_restore_all">Reactivar todas las congeladas</string>
+    <string name="floating_close">Cerrar</string>
+    <string name="floating_empty">No hay aplicaciones restringidas</string>
+
+    <!-- Inicio -->
+    <string name="home_security_summary">Estado de seguridad</string>
+    <string name="home_security_subtitle">Estado observable mediante PackageManager, DevicePolicyManager y Ajustes</string>
+    <string name="home_app_findings">Hallazgos</string>
+    <string name="home_usb_adb">ADB USB</string>
+    <string name="home_patch">Parche</string>
+    <string name="home_device_summary">Resumen del dispositivo</string>
+    <string name="home_energy_summary">Estado energético</string>
+    <string name="home_restricted_apps">Aplicaciones restringidas</string>
+    <string name="home_recent_ops">Últimas operaciones</string>
+    <string name="home_art_card_title">Mantenimiento ART y almacenamiento</string>
+    <string name="home_art_card_subtitle">Inspecciona filtros ART y reoptimiza paquetes actualizados secuencialmente.</string>
+    <string name="home_reoptimize_cta">Reoptimizar aplicaciones</string>
+    <string name="home_no_ops_title">Sin operaciones registradas aún</string>
+    <string name="home_no_ops_desc">Las auditorías, optimizaciones, restricciones y restauraciones se registran aquí con sus resultados reales.</string>
+
+    <!-- Auditoría -->
+    <string name="audit_tab_security">Seguridad</string>
+    <string name="audit_tab_privacy">Privacidad</string>
+    <string name="audit_tab_activity">Actividad</string>
+    <string name="audit_tab_network">Red</string>
+    <string name="audit_tab_integrity">Integridad</string>
+    <string name="audit_system_config">Configuración del sistema</string>
+    <string name="audit_live_telemetry">Telemetría real de RAM y procesos</string>
+    <string name="audit_network_state">Estado de red y DNS</string>
+    <string name="audit_baseline_title">Línea base de integridad observable</string>
+    <string name="audit_capture_baseline">Capturar / Actualizar línea base</string>
+
+    <!-- Optimización -->
+    <string name="opt_art_title">Optimización del entorno ART</string>
+    <string name="opt_art_subtitle">Examina filtros dexopt y recompila solo aplicaciones desactualizadas o sin optimizar.</string>
+    <string name="opt_reoptimize_btn">REOPTIMIZAR APLICACIONES</string>
+    <string name="opt_mode_speed_profile">Rendimiento habitual (speed-profile)</string>
+    <string name="opt_mode_speed">Rendimiento máximo (speed)</string>
+    <string name="opt_mode_storage_saver">Ahorro de almacenamiento (verify / quicken)</string>
+    <string name="opt_mode_cache_cleanup">Limpieza de caché</string>
+    <string name="opt_mode_combined">Mantenimiento combinado</string>
+    <string name="opt_storage_section">Almacenamiento y cachés</string>
+    <string name="opt_storage_subtitle">StorageStatsManager nativo, pm trim-caches y pm art cleanup. Nunca borra fotos, vídeos, documentos ni datos personales.</string>
+    <string name="opt_trim_caches">Recortar cachés del sistema</string>
+    <string name="opt_art_cleanup">Limpieza ART</string>
+
+    <!-- Energía -->
+    <string name="energy_doze_title">Sistema Doze</string>
+    <string name="energy_force_idle">Forzar Idle</string>
+    <string name="energy_unforce">Salir de estado forzado</string>
+    <string name="energy_standby_title">Categorías App Standby</string>
+    <string name="energy_whitelist_title">Lista blanca Doze</string>
+    <string name="energy_screen_off_auto">Automatización Doze al apagar pantalla</string>
+    <string name="energy_unlock_unforce">Restaurar (unforce) al desbloquear</string>
+
+    <!-- Dormir y congelar -->
+    <string name="mode_sleep">Dormir</string>
+    <string name="mode_freeze_suspend">Congelar (Suspender)</string>
+    <string name="mode_freeze_disable">Congelar (Deshabilitar)</string>
+    <string name="auto_restrict_title">Automatización al salir</string>
+    <string name="remember_reinstall_title">Recordar regla al reinstalar</string>
+    <string name="floating_menu_title">Menú flotante</string>
+    <string name="sleep_freeze_enable_exit">Activar automatización al salir</string>
+    <string name="sleep_freeze_enable_floating">Activar menú flotante</string>
+    <string name="sleep_freeze_enable_reinstall">Recordar reglas al desinstalar</string>
+    <string name="sleep_freeze_temp_wake">Activar temp.</string>
+
+    <!-- Historial y ajustes -->
+    <string name="settings_theme">Apariencia</string>
+    <string name="settings_dynamic_color">Color dinámico Material You</string>
+    <string name="settings_exclusions">Exclusiones y apps protegidas</string>
+    <string name="settings_tech_info">Información técnica</string>
+    <string name="history_title">Historial de operaciones</string>
+
+    <!-- Módulo de protección de sistema, Doze y permisos críticos -->
+    <string name="doze_protected_badge">Componente esencial protegido</string>
+    <string name="doze_protected_warning">Esta aplicación del sistema no se puede quitar de la lista blanca de Doze Mode debido a criterios de precaución y seguridad. Es un componente esencial de Android y mantenerla protegida ayuda a evitar problemas en el funcionamiento del dispositivo.</string>
+
+    <string name="sys_app_warning_title">Advertencia de aplicación del sistema</string>
+    <string name="sys_app_warning_body">ADVERTENCIA: ESTA ES UNA APLICACIÓN DEL SISTEMA.\n\nCongelar o suspender esta aplicación puede provocar comportamientos inesperados, errores, pérdida de funciones o problemas en el funcionamiento de Android.\n\nAntes de continuar, investigue el nombre de esta aplicación y comprenda cuál es su función real. Considere si se trata de un componente crítico o si puede administrarse sin afectar al dispositivo.\n\nActúe únicamente si conoce las posibles consecuencias.</string>
+    <string name="sys_app_research_button">Ver información de la aplicación en el navegador</string>
+    <string name="sys_app_research_query">¿Qué es %1$s (%2$s) en Android? ¿Es seguro congelarla o suspenderla? ¿Qué funciones dependen de ella?</string>
+    <string name="sys_app_continue_action">Continuar bajo mi responsabilidad</string>
+    <string name="tier_system_app">Nivel 1 • Aplicación del sistema</string>
+    <string name="tier_critical_component">Nivel 2 • Componente crítico protegido</string>
+
+    <string name="perm_protected_badge">Protegido por seguridad del sistema</string>
+    <string name="perm_android_fixed_badge">Fijado por Android (%1$s)</string>
+    <string name="perm_protected_title">Permiso protegido del sistema</string>
+    <string name="perm_protected_message">PERMISO PROTEGIDO DEL SISTEMA.\n\nEste permiso es importante para el funcionamiento de una aplicación esencial de Android. Revocarlo podría provocar errores, pérdida de funciones, inestabilidad o comportamientos inesperados del dispositivo.\n\nPor precaución y seguridad, Shizuku Security no permite revocar este permiso.</string>
+    <string name="perm_view_details">Detalles</string>
+</resources>

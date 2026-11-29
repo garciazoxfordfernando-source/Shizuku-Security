@@ -1,0 +1,6 @@
+{
+  "name": "Shizuku Security",
+  "description": "Aplicación integral de auditoría de seguridad, optimización ART, almacenamiento, hibernación y gestión energética mediante Shizuku.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

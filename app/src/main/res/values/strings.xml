@@ -1,0 +1,157 @@
+<resources>
+    <string name="app_name">Shizuku Security</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_audit">Audit</string>
+    <string name="nav_optimize">Optimize</string>
+    <string name="nav_apps">Apps</string>
+    <string name="nav_sleep_freeze">Sleep &amp; Freeze</string>
+    <string name="nav_energy">Energy</string>
+    <string name="nav_history_settings">History &amp; Settings</string>
+
+    <!-- Shizuku Connection -->
+    <string name="shizuku_status_title">Shizuku Engine</string>
+    <string name="shizuku_not_installed">Shizuku is not installed</string>
+    <string name="shizuku_service_stopped">Shizuku service is stopped</string>
+    <string name="shizuku_permission_needed">Authorization required</string>
+    <string name="shizuku_connected_adb">Connected via ADB (UID 2000)</string>
+    <string name="shizuku_connected_root">Connected via Root (UID 0)</string>
+    <string name="shizuku_binding">Connecting UserService…</string>
+    <string name="shizuku_authorize">Authorize</string>
+    <string name="shizuku_reconnect">Reconnect</string>
+    <string name="shizuku_open_app">Open Shizuku</string>
+    <string name="shizuku_no_shizuku_mode">Read-only mode active without Shizuku. System modifications are unavailable until Shizuku is started and authorized.</string>
+
+    <!-- Capability Classification -->
+    <string name="cap_available">AVAILABLE</string>
+    <string name="cap_oem_limited">OEM LIMITED</string>
+    <string name="cap_android_blocked">ANDROID BLOCKED</string>
+    <string name="cap_shizuku_required">SHIZUKU REQUIRED</string>
+
+    <!-- Common Actions -->
+    <string name="action_refresh">Refresh</string>
+    <string name="action_apply">Apply</string>
+    <string name="action_restore">Restore</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_confirm">Confirm</string>
+    <string name="action_open_settings">Open Settings</string>
+    <string name="action_grant_usage">Grant Usage Access</string>
+    <string name="action_grant_overlay">Grant Overlay Permission</string>
+    <string name="action_search_apps">Search installed packages…</string>
+    <string name="action_uninstall">Uninstall</string>
+    <string name="action_uninstall_confirm_title">Confirm Uninstall</string>
+    <string name="action_uninstall_confirm_msg">Open the Android system uninstaller for %1$s (%2$s)? Restricted rules will be cleaned or preserved according to your Reinstall preference.</string>
+    <string name="action_app_info">App Info</string>
+    <string name="action_exclude">Exclude</string>
+    <string name="action_manage">Manage</string>
+    <string name="action_view_all">View All</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_remove">Remove</string>
+    <string name="action_delete">Delete</string>
+
+    <!-- Outcomes -->
+    <string name="outcome_success">Executed</string>
+    <string name="outcome_partial">Partial</string>
+    <string name="outcome_blocked">Blocked</string>
+    <string name="outcome_unsupported">Unsupported</string>
+    <string name="outcome_cancelled">Cancelled</string>
+    <string name="outcome_system_error">System Error</string>
+
+    <!-- Floating Menu -->
+    <string name="floating_channel_name">Floating Access Menu</string>
+    <string name="floating_channel_desc">Allows quick temporary access to restricted apps</string>
+    <string name="floating_notif_title">Shizuku Security Quick Menu</string>
+    <string name="floating_notif_text">Tap to manage or wake restricted apps</string>
+    <string name="floating_restore_all">Restore All Frozen</string>
+    <string name="floating_close">Close</string>
+    <string name="floating_empty">No restricted apps configured</string>
+
+    <!-- Home -->
+    <string name="home_security_summary">Security Posture</string>
+    <string name="home_security_subtitle">Observable posture from PackageManager, DevicePolicyManager, and System Settings</string>
+    <string name="home_app_findings">App Findings</string>
+    <string name="home_usb_adb">USB ADB</string>
+    <string name="home_patch">Patch</string>
+    <string name="home_device_summary">Device &amp; Profiles</string>
+    <string name="home_energy_summary">Energy &amp; Doze</string>
+    <string name="home_restricted_apps">Restricted Apps</string>
+    <string name="home_recent_ops">Recent Operations</string>
+    <string name="home_art_card_title">ART &amp; Storage Maintenance</string>
+    <string name="home_art_card_subtitle">Inspect ART compilation filters and reoptimize updated packages sequentially.</string>
+    <string name="home_reoptimize_cta">Reoptimize Applications</string>
+    <string name="home_no_ops_title">No recorded operations yet</string>
+    <string name="home_no_ops_desc">Executed audits, optimizations, restrictions, and restores are logged here with verified outcomes.</string>
+
+    <!-- Audit -->
+    <string name="audit_tab_security">Security</string>
+    <string name="audit_tab_privacy">Privacy</string>
+    <string name="audit_tab_activity">Activity</string>
+    <string name="audit_tab_network">Network</string>
+    <string name="audit_tab_integrity">Integrity</string>
+    <string name="audit_system_config">System Configuration</string>
+    <string name="audit_live_telemetry">Live RAM &amp; Process Telemetry</string>
+    <string name="audit_network_state">Network &amp; DNS State</string>
+    <string name="audit_baseline_title">Observable Integrity Baseline</string>
+    <string name="audit_capture_baseline">Capture / Refresh Baseline</string>
+
+    <!-- Optimization -->
+    <string name="opt_art_title">ART Runtime Optimization</string>
+    <string name="opt_art_subtitle">Inspects dexopt filters and recompiles only outdated or unoptimized apps.</string>
+    <string name="opt_reoptimize_btn">REOPTIMIZE APPLICATIONS</string>
+    <string name="opt_mode_speed_profile">Standard Performance (speed-profile)</string>
+    <string name="opt_mode_speed">Maximum Performance (speed)</string>
+    <string name="opt_mode_storage_saver">Storage Saver (verify / quicken)</string>
+    <string name="opt_mode_cache_cleanup">Cache Cleanup</string>
+    <string name="opt_mode_combined">Combined Maintenance</string>
+    <string name="opt_storage_section">Storage &amp; Caches</string>
+    <string name="opt_storage_subtitle">Native StorageStatsManager, pm trim-caches, and pm art cleanup. Never deletes personal photos, videos, documents, or app data.</string>
+    <string name="opt_trim_caches">Trim System Caches</string>
+    <string name="opt_art_cleanup">ART Cleanup</string>
+
+    <!-- Energy -->
+    <string name="energy_doze_title">Doze System</string>
+    <string name="energy_force_idle">Force Idle</string>
+    <string name="energy_unforce">Exit Forced Idle</string>
+    <string name="energy_standby_title">App Standby Buckets</string>
+    <string name="energy_whitelist_title">Doze Whitelist</string>
+    <string name="energy_screen_off_auto">Screen-off Doze automation</string>
+    <string name="energy_unlock_unforce">Restore (unforce) on device unlock</string>
+
+    <!-- Sleep & Freeze -->
+    <string name="mode_sleep">Sleep</string>
+    <string name="mode_freeze_suspend">Freeze (Suspend)</string>
+    <string name="mode_freeze_disable">Freeze (Disable)</string>
+    <string name="auto_restrict_title">Auto-restrict on App Exit</string>
+    <string name="remember_reinstall_title">Remember rule on reinstall</string>
+    <string name="floating_menu_title">Floating Quick Menu</string>
+    <string name="sleep_freeze_enable_exit">Enable exit automation</string>
+    <string name="sleep_freeze_enable_floating">Enable floating quick menu</string>
+    <string name="sleep_freeze_enable_reinstall">Remember rules when uninstalled</string>
+    <string name="sleep_freeze_temp_wake">Temp Wake</string>
+
+    <!-- History & Settings -->
+    <string name="settings_theme">Appearance</string>
+    <string name="settings_dynamic_color">Material You Dynamic Color</string>
+    <string name="settings_exclusions">Protected &amp; Excluded Apps</string>
+    <string name="settings_tech_info">Technical Information</string>
+    <string name="history_title">Operation History</string>
+
+    <!-- System protection, Doze whitelist, and critical permissions module -->
+    <string name="doze_protected_badge">Protected essential component</string>
+    <string name="doze_protected_warning">This system application cannot be removed from the Doze Mode whitelist for safety and precaution reasons. It is an essential Android component, and keeping it protected helps prevent device malfunction.</string>
+
+    <string name="sys_app_warning_title">System Application Warning</string>
+    <string name="sys_app_warning_body">WARNING: THIS IS A SYSTEM APPLICATION.\n\nFreezing or suspending this application may cause unexpected behavior, errors, loss of functionality, or problems with how Android operates.\n\nBefore continuing, research the name of this application and understand its real function. Consider whether it is a critical component or can be managed without affecting the device.\n\nAct only if you understand the possible consequences.</string>
+    <string name="sys_app_research_button">View app information in browser</string>
+    <string name="sys_app_research_query">What is %1$s (%2$s) on Android? Is it safe to freeze or suspend? Which features depend on it?</string>
+    <string name="sys_app_continue_action">Continue anyway</string>
+    <string name="tier_system_app">Tier 1 • System Application</string>
+    <string name="tier_critical_component">Tier 2 • Critical Protected Component</string>
+
+    <string name="perm_protected_badge">Protected by system security</string>
+    <string name="perm_android_fixed_badge">Fixed by Android (%1$s)</string>
+    <string name="perm_protected_title">Protected System Permission</string>
+    <string name="perm_protected_message">PROTECTED SYSTEM PERMISSION.\n\nThis permission is important for the operation of an essential Android application. Revoking it could cause errors, loss of features, instability, or unexpected device behavior.\n\nFor safety and precaution, Shizuku Security does not allow revoking this permission.</string>
+    <string name="perm_view_details">Details</string>
+</resources>
