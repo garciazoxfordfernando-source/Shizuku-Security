@@ -21,17 +21,28 @@ data class RestrictedAppEntity(
     val lastAppliedAt: Long = 0L,
     val rememberOnReinstall: Boolean = false
 ) {
-    fun toModel(): RestrictedAppEntry = RestrictedAppEntry(
-        packageName = packageName,
-        userId = userId,
-        appLabel = appLabel,
-        mode = runCatching { AppControlMode.valueOf(mode) }.getOrDefault(AppControlMode.SLEEP),
-        originalStateSnapshotJson = originalStateSnapshotJson,
-        isCurrentlyRestricted = isCurrentlyRestricted,
-        temporaryBypassUntil = temporaryBypassUntil,
-        lastAppliedAt = lastAppliedAt,
-        rememberOnReinstall = rememberOnReinstall
-    )
+    fun toModel(): RestrictedAppEntry {
+        val parsedMode = runCatching { AppControlMode.valueOf(mode) }.getOrDefault(AppControlMode.SLEEP)
+        val computedState = when {
+            !isCurrentlyRestricted && temporaryBypassUntil > System.currentTimeMillis() -> com.example.core.model.AppFreezeState.REACTIVATING
+            !isCurrentlyRestricted -> com.example.core.model.AppFreezeState.ACTIVE
+            parsedMode == AppControlMode.FREEZE_DISABLE -> com.example.core.model.AppFreezeState.FROZEN
+            parsedMode == AppControlMode.FREEZE_SUSPEND -> com.example.core.model.AppFreezeState.SUSPENDED
+            else -> com.example.core.model.AppFreezeState.SLEEPING
+        }
+        return RestrictedAppEntry(
+            packageName = packageName,
+            userId = userId,
+            appLabel = appLabel,
+            mode = parsedMode,
+            originalStateSnapshotJson = originalStateSnapshotJson,
+            isCurrentlyRestricted = isCurrentlyRestricted,
+            temporaryBypassUntil = temporaryBypassUntil,
+            lastAppliedAt = lastAppliedAt,
+            rememberOnReinstall = rememberOnReinstall,
+            currentFreezeState = computedState
+        )
+    }
 }
 
 @Entity(tableName = "reinstall_rules")

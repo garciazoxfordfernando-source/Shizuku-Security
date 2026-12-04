@@ -363,6 +363,8 @@ private fun ShizukuSecurityRoot(
                                 onDeleteReinstallRule = { controlEnergyVm.deleteReinstallRule(it) },
                                 onSetAutoRestrictEnabled = { controlEnergyVm.setAutoRestrictEnabled(it) },
                                 onSetAutoRestrictDelay = { controlEnergyVm.setAutoRestrictDelaySeconds(it) },
+                                onSetAutoFreezeEnabled = { controlEnergyVm.setAutoFreezeEnabled(context, it) },
+                                onSetTemporaryBypassDuration = { controlEnergyVm.setTemporaryBypassDurationSeconds(it) },
                                 onSetRememberRulesGlobal = { controlEnergyVm.setRememberRulesOnReinstall(it) },
                                 onToggleFloatingMenu = { controlEnergyVm.setFloatingMenuEnabled(context, it) },
                                 onSetFloatingMenuDelay = { controlEnergyVm.setFloatingMenuDelaySeconds(it) }

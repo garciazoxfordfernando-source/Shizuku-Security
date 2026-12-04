@@ -23,6 +23,8 @@ enum class ThemeMode {
 data class AppPreferences(
     val autoRestrictOnExitEnabled: Boolean = false,
     val autoRestrictDelaySeconds: Int = 15,
+    val autoFreezeEnabled: Boolean = false,
+    val temporaryBypassDurationSeconds: Int = 60,
     val rememberRulesOnReinstall: Boolean = false,
     val floatingMenuEnabled: Boolean = false,
     val floatingMenuX: Int = 24,
@@ -41,6 +43,8 @@ class AppPreferencesStore(private val context: Context) {
     private object Keys {
         val AUTO_RESTRICT_ENABLED = booleanPreferencesKey("auto_restrict_enabled")
         val AUTO_RESTRICT_DELAY = intPreferencesKey("auto_restrict_delay_seconds")
+        val AUTO_FREEZE_ENABLED = booleanPreferencesKey("auto_freeze_enabled")
+        val TEMPORARY_BYPASS_DURATION = intPreferencesKey("temporary_bypass_duration_seconds")
         val REMEMBER_REINSTALL = booleanPreferencesKey("remember_rules_on_reinstall")
         val FLOATING_MENU_ENABLED = booleanPreferencesKey("floating_menu_enabled")
         val FLOATING_MENU_X = intPreferencesKey("floating_menu_x")
@@ -58,6 +62,8 @@ class AppPreferencesStore(private val context: Context) {
         AppPreferences(
             autoRestrictOnExitEnabled = prefs[Keys.AUTO_RESTRICT_ENABLED] ?: false,
             autoRestrictDelaySeconds = (prefs[Keys.AUTO_RESTRICT_DELAY] ?: 15).coerceIn(5, 300),
+            autoFreezeEnabled = prefs[Keys.AUTO_FREEZE_ENABLED] ?: false,
+            temporaryBypassDurationSeconds = (prefs[Keys.TEMPORARY_BYPASS_DURATION] ?: 60).coerceIn(10, 600),
             rememberRulesOnReinstall = prefs[Keys.REMEMBER_REINSTALL] ?: false,
             floatingMenuEnabled = prefs[Keys.FLOATING_MENU_ENABLED] ?: false,
             floatingMenuX = prefs[Keys.FLOATING_MENU_X] ?: 24,
@@ -80,6 +86,14 @@ class AppPreferencesStore(private val context: Context) {
 
     suspend fun setAutoRestrictDelaySeconds(seconds: Int) {
         context.dataStore.edit { it[Keys.AUTO_RESTRICT_DELAY] = seconds.coerceIn(5, 300) }
+    }
+
+    suspend fun setAutoFreezeEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.AUTO_FREEZE_ENABLED] = enabled }
+    }
+
+    suspend fun setTemporaryBypassDurationSeconds(seconds: Int) {
+        context.dataStore.edit { it[Keys.TEMPORARY_BYPASS_DURATION] = seconds.coerceIn(10, 600) }
     }
 
     suspend fun setRememberRulesOnReinstall(enabled: Boolean) {

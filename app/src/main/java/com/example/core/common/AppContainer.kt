@@ -96,6 +96,12 @@ class AppContainer(context: Context) {
         operationManager = operationManager
     )
 
+    val foregroundAppWatcher: ForegroundAppWatcher = ForegroundAppWatcher(
+        context = appContext,
+        connectionManager = shizukuConnectionManager,
+        shellExecutor = shellCommandExecutor
+    )
+
     val appLifecycleController: AppLifecycleController = AppLifecycleController(
         context = appContext,
         connectionManager = shizukuConnectionManager,
@@ -104,9 +110,9 @@ class AppContainer(context: Context) {
         reinstallRuleDao = database.reinstallRuleDao(),
         criticalAppProtector = criticalAppProtector,
         multiUserHelper = multiUserHelper,
-        operationManager = operationManager
+        operationManager = operationManager,
+        foregroundWatcherProvider = { foregroundAppWatcher }
     )
 
-    val foregroundAppWatcher: ForegroundAppWatcher = ForegroundAppWatcher(appContext)
     val dozeScreenStateCoordinator: DozeScreenStateCoordinator = DozeScreenStateCoordinator(appContext)
 }

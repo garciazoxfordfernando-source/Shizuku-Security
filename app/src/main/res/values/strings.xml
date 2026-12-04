@@ -129,6 +129,11 @@
     <string name="sleep_freeze_enable_floating">Enable floating quick menu</string>
     <string name="sleep_freeze_enable_reinstall">Remember rules when uninstalled</string>
     <string name="sleep_freeze_temp_wake">Temp Wake</string>
+    <string name="auto_freeze_title">Periodic Auto-Freeze</string>
+    <string name="auto_freeze_subtitle">Runs every six hours to freeze up to five idle launchable user apps. Disabled by default.</string>
+    <string name="auto_freeze_enable_switch">Enable periodic auto-freeze (6h)</string>
+    <string name="temporary_bypass_title">Manual Wake Grace Period</string>
+    <string name="temporary_bypass_subtitle">Duration during which a manually opened application will not be re-frozen (default: 60s).</string>
 
     <!-- History & Settings -->
     <string name="settings_theme">Appearance</string>

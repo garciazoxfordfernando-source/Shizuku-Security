@@ -12,6 +12,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import com.example.core.model.AppControlMode
 import com.example.core.model.DozePhase
@@ -248,9 +249,9 @@ class SystemProtectionPolicyTest {
             }
         }
 
-        composeRule.onNodeWithTag("doze_protected_notice").assertIsDisplayed()
-        composeRule.onNodeWithTag("doze_remove_com.android.systemui").assertIsNotEnabled()
-        composeRule.onNodeWithTag("doze_remove_com.example.userapp").assertIsEnabled()
+        composeRule.onNodeWithTag("doze_protected_notice").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("doze_remove_com.android.systemui").performScrollTo().assertIsNotEnabled()
+        composeRule.onNodeWithTag("doze_remove_com.example.userapp").performScrollTo().assertIsEnabled()
     }
 
     @Test

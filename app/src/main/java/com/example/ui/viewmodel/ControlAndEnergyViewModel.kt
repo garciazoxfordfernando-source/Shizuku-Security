@@ -190,11 +190,12 @@ class ControlAndEnergyViewModel(
         }
     }
 
-    fun temporarilyWake(packageName: String) {
+    fun temporarilyWake(packageName: String, durationSeconds: Int? = null) {
         viewModelScope.launch {
-            val ok = container.appLifecycleController.temporarilyWakeApp(packageName)
+            val durationMs = (durationSeconds ?: preferences.value.temporaryBypassDurationSeconds) * 1000L
+            val ok = container.appLifecycleController.temporarilyWakeApp(packageName, durationMs)
             _controlMessage.value = if (ok) {
-                "Temporarily restored $packageName without deleting its rule."
+                "Temporarily restored $packageName for ${durationMs / 1000}s without deleting its rule."
             } else {
                 "Temporary wake failed for $packageName."
             }
@@ -243,6 +244,19 @@ class ControlAndEnergyViewModel(
     fun setAutoRestrictDelaySeconds(seconds: Int) {
         viewModelScope.launch {
             container.preferencesStore.setAutoRestrictDelaySeconds(seconds)
+        }
+    }
+
+    fun setAutoFreezeEnabled(context: Context, enabled: Boolean) {
+        viewModelScope.launch {
+            container.preferencesStore.setAutoFreezeEnabled(enabled)
+            com.example.engine.appcontrol.AutoFreezeWorker.syncPeriodicWorker(context, enabled)
+        }
+    }
+
+    fun setTemporaryBypassDurationSeconds(seconds: Int) {
+        viewModelScope.launch {
+            container.preferencesStore.setTemporaryBypassDurationSeconds(seconds)
         }
     }
 

@@ -8,6 +8,7 @@ import com.example.core.common.ManagedOperationReport
 import com.example.core.common.MultiUserProfileHelper
 import com.example.core.common.OperationManager
 import com.example.core.model.AppControlMode
+import com.example.core.model.AppFreezeState
 import com.example.core.model.OperationOutcome
 import com.example.core.model.OriginalAppStateSnapshot
 import com.example.core.model.StandbyBucket
@@ -22,6 +23,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.math.max
+
+data class ReconcileSummary(
+    val checkedCount: Int,
+    val removedOrphanedCount: Int,
+    val correctedStateCount: Int
+)
 
 class AppLifecycleController(
     private val context: Context,
@@ -31,10 +40,144 @@ class AppLifecycleController(
     private val reinstallRuleDao: ReinstallRuleDao,
     private val criticalAppProtector: CriticalAppProtector,
     private val multiUserHelper: MultiUserProfileHelper,
-    private val operationManager: OperationManager
+    private val operationManager: OperationManager,
+    private val foregroundWatcherProvider: () -> ForegroundAppWatcher
 ) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     private val managedOps = listOf("RUN_ANY_IN_BACKGROUND", "WAKE_LOCK", "START_FOREGROUND")
+    private val reactivatingPackages = ConcurrentHashMap.newKeySet<String>()
+
+    fun isReactivating(packageName: String): Boolean = packageName in reactivatingPackages
+
+    /**
+     * Resolves the real, observable freeze state of a package directly from Android PackageManager,
+     * AppOps, and active runtime conditions, rather than relying on potentially stale database records.
+     */
+    suspend fun resolveFreezeState(packageName: String): AppFreezeState = withContext(Dispatchers.IO) {
+        val protection = criticalAppProtector.checkProtection(packageName)
+        if (protection.isProtected) {
+            return@withContext AppFreezeState.PROTECTED
+        }
+
+        if (reactivatingPackages.contains(packageName)) {
+            return@withContext AppFreezeState.REACTIVATING
+        }
+
+        val pm = context.packageManager
+        val appInfo = runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                pm.getApplicationInfo(packageName, PackageManager.ApplicationInfoFlags.of(0))
+            } else {
+                @Suppress("DEPRECATION")
+                pm.getApplicationInfo(packageName, 0)
+            }
+        }.getOrNull() ?: return@withContext AppFreezeState.INACTIVE
+
+        if (!appInfo.enabled) {
+            return@withContext AppFreezeState.FROZEN
+        }
+
+        val isSuspended = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            (appInfo.flags and ApplicationInfo.FLAG_SUSPENDED) != 0
+        } else {
+            false
+        }
+        if (isSuspended) {
+            return@withContext AppFreezeState.SUSPENDED
+        }
+
+        val entry = restrictedAppDao.getByPackage(packageName)
+        val now = System.currentTimeMillis()
+        if (entry != null && entry.temporaryBypassUntil > now) {
+            return@withContext AppFreezeState.REACTIVATING
+        }
+
+        if (entry != null && entry.isCurrentlyRestricted && entry.mode == AppControlMode.SLEEP.name) {
+            return@withContext AppFreezeState.SLEEPING
+        }
+
+        val usage = foregroundWatcherProvider().classifyAppUsage(packageName)
+        return@withContext when (usage) {
+            AppUsageClassification.IN_USE -> AppFreezeState.ACTIVE
+            AppUsageClassification.IDLE -> AppFreezeState.INACTIVE
+            AppUsageClassification.UNKNOWN -> AppFreezeState.ACTIVE // Conservative: never assume idle
+        }
+    }
+
+    /**
+     * Synchronizes Android's real system package states with the internal database without
+     * mass unfreezing or running unverified privileged operations during device boot.
+     */
+    suspend fun reconcileRealState(): ReconcileSummary = withContext(Dispatchers.IO) {
+        val entries = restrictedAppDao.getAll()
+        val pm = context.packageManager
+        val now = System.currentTimeMillis()
+        var orphaned = 0
+        var corrected = 0
+
+        for (entry in entries) {
+            val appInfo = runCatching {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    pm.getApplicationInfo(entry.packageName, PackageManager.ApplicationInfoFlags.of(0))
+                } else {
+                    @Suppress("DEPRECATION")
+                    pm.getApplicationInfo(entry.packageName, 0)
+                }
+            }.getOrNull()
+
+            if (appInfo == null) {
+                // Package was uninstalled while device was off
+                restrictedAppDao.deleteByPackage(entry.packageName)
+                orphaned++
+                continue
+            }
+
+            val isActuallyDisabled = !appInfo.enabled
+            val isActuallySuspended = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                (appInfo.flags and ApplicationInfo.FLAG_SUSPENDED) != 0
+            } else {
+                false
+            }
+
+            val expectedRestricted = entry.isCurrentlyRestricted && (entry.temporaryBypassUntil <= now)
+            var needsCorrection = false
+            var correctedRestricted = entry.isCurrentlyRestricted
+
+            when (entry.mode) {
+                AppControlMode.FREEZE_DISABLE.name -> {
+                    if (expectedRestricted && !isActuallyDisabled) {
+                        // Package was re-enabled outside or on boot; update DB
+                        correctedRestricted = false
+                        needsCorrection = true
+                    } else if (!expectedRestricted && isActuallyDisabled && entry.temporaryBypassUntil <= now) {
+                        correctedRestricted = true
+                        needsCorrection = true
+                    }
+                }
+                AppControlMode.FREEZE_SUSPEND.name -> {
+                    if (expectedRestricted && !isActuallySuspended) {
+                        correctedRestricted = false
+                        needsCorrection = true
+                    } else if (!expectedRestricted && isActuallySuspended && entry.temporaryBypassUntil <= now) {
+                        correctedRestricted = true
+                        needsCorrection = true
+                    }
+                }
+                else -> Unit
+            }
+
+            if (needsCorrection) {
+                restrictedAppDao.upsert(entry.copy(isCurrentlyRestricted = correctedRestricted))
+                corrected++
+            }
+        }
+
+        ReconcileSummary(
+            checkedCount = entries.size,
+            removedOrphanedCount = orphaned,
+            correctedStateCount = corrected
+        )
+    }
 
     suspend fun restrictApp(
         packageName: String,
@@ -184,38 +327,163 @@ class AppLifecycleController(
         } ?: false
     }
 
+    /**
+     * Temporarily wakes an app for manual user opening with priority over auto-freeze.
+     * Accurately expands bypass timestamp and reschedules re-evaluation check after expiry.
+     */
     suspend fun temporarilyWakeApp(packageName: String, bypassDurationMs: Long = 60_000L): Boolean {
-        val entry = restrictedAppDao.getByPackage(packageName) ?: return false
-        return operationManager.runSystemOperation(
-            packageName = packageName,
-            operationType = "TEMPORARY_WAKE",
-            capabilityUsed = "APP_TEMP_WAKE",
-            executionModeProvider = { connectionManager.state.value.executionMode }
-        ) {
-            val (outcome, exitCode, error) = restoreFromSnapshotInternal(entry)
-            val ok = outcome == OperationOutcome.SUCCESS || outcome == OperationOutcome.PARTIAL
-            if (ok) {
-                restrictedAppDao.upsert(
-                    entry.copy(
-                        isCurrentlyRestricted = false,
-                        temporaryBypassUntil = System.currentTimeMillis() + bypassDurationMs
+        reactivatingPackages.add(packageName)
+        return try {
+            val entry = restrictedAppDao.getByPackage(packageName) ?: return false
+            operationManager.runSystemOperation(
+                packageName = packageName,
+                operationType = "TEMPORARY_WAKE",
+                capabilityUsed = "APP_TEMP_WAKE",
+                executionModeProvider = { connectionManager.state.value.executionMode }
+            ) {
+                val (outcome, exitCode, error) = restoreFromSnapshotInternal(entry)
+                val ok = outcome == OperationOutcome.SUCCESS || outcome == OperationOutcome.PARTIAL
+                val now = System.currentTimeMillis()
+                val newBypass = max(entry.temporaryBypassUntil, now + bypassDurationMs)
+
+                if (ok) {
+                    restrictedAppDao.upsert(
+                        entry.copy(
+                            isCurrentlyRestricted = false,
+                            temporaryBypassUntil = newBypass
+                        )
                     )
-                )
-            }
-            ManagedOperationReport(
-                outcome = outcome,
-                previousState = entry.mode,
-                newState = if (ok) "TEMP_AWAKE" else "WAKE_FAILED",
-                exitCode = exitCode,
-                errorMessage = error
-            ) to ok
-        } ?: false
+                    // Schedule check after the temporary bypass expires
+                    val delaySec = ((newBypass - now) / 1000L).toInt().coerceAtLeast(3)
+                    foregroundWatcherProvider().scheduleExitReapply(packageName, delaySec)
+                }
+
+                ManagedOperationReport(
+                    outcome = outcome,
+                    previousState = entry.mode,
+                    newState = if (ok) "TEMP_AWAKE" else "WAKE_FAILED",
+                    exitCode = exitCode,
+                    errorMessage = error
+                ) to ok
+            } ?: false
+        } finally {
+            reactivatingPackages.remove(packageName)
+        }
     }
 
+    /**
+     * Reapplies restriction with mandatory immediate validation before executing the shell command.
+     * Cancels immediately if:
+     * - Temporary manual bypass is still active
+     * - Package is in the process of reactivating
+     * - Package is currently in use (or state is UNKNOWN)
+     * - Package is already frozen/suspended in Android
+     * - Package is protected or excluded
+     */
     suspend fun reapplyRestrictionIfNeeded(packageName: String): Boolean {
+        // 1. Fetch fresh DB entry
         val entry = restrictedAppDao.getByPackage(packageName) ?: return false
         if (entry.isCurrentlyRestricted) return true
+
+        val now = System.currentTimeMillis()
+
+        // 2. Cancellation check A: active manual bypass
+        if (entry.temporaryBypassUntil > now) {
+            operationManager.recordPassiveResult(
+                packageName = packageName,
+                operationType = "REAPPLY_CHECK",
+                previousState = "TEMP_AWAKE",
+                newState = "CANCELLED_BYPASS_ACTIVE",
+                outcome = OperationOutcome.BLOCKED,
+                exitCode = null,
+                errorMessage = "Active temporary manual bypass valid until ${entry.temporaryBypassUntil} (remaining: ${(entry.temporaryBypassUntil - now) / 1000}s)",
+                capabilityUsed = "MANUAL_BYPASS_PROTECTION",
+                executionMode = connectionManager.state.value.executionMode
+            )
+            val remainingSec = ((entry.temporaryBypassUntil - now) / 1000L).toInt().coerceAtLeast(3)
+            foregroundWatcherProvider().scheduleExitReapply(packageName, remainingSec)
+            return false
+        }
+
+        // 3. Cancellation check B: currently reactivating
+        if (reactivatingPackages.contains(packageName)) {
+            operationManager.recordPassiveResult(
+                packageName = packageName,
+                operationType = "REAPPLY_CHECK",
+                previousState = "REACTIVATING",
+                newState = "CANCELLED_REACTIVATING",
+                outcome = OperationOutcome.BLOCKED,
+                exitCode = null,
+                errorMessage = "Application is actively in the process of reactivating",
+                capabilityUsed = "REACTIVATION_PROTECTION",
+                executionMode = connectionManager.state.value.executionMode
+            )
+            return false
+        }
+
+        // 4. Cancellation check C: app is in use or unknown
+        val usage = foregroundWatcherProvider().classifyAppUsage(packageName)
+        if (usage == AppUsageClassification.IN_USE) {
+            operationManager.recordPassiveResult(
+                packageName = packageName,
+                operationType = "REAPPLY_CHECK",
+                previousState = "IN_USE",
+                newState = "CANCELLED_IN_USE",
+                outcome = OperationOutcome.BLOCKED,
+                exitCode = null,
+                errorMessage = "Application is currently in use by the user; re-freeze cancelled",
+                capabilityUsed = "USAGE_PROTECTION",
+                executionMode = connectionManager.state.value.executionMode
+            )
+            foregroundWatcherProvider().scheduleExitReapply(packageName, 15)
+            return false
+        }
+
+        if (usage == AppUsageClassification.UNKNOWN) {
+            operationManager.recordPassiveResult(
+                packageName = packageName,
+                operationType = "REAPPLY_CHECK",
+                previousState = "UNKNOWN",
+                newState = "CANCELLED_UNKNOWN_STATE",
+                outcome = OperationOutcome.BLOCKED,
+                exitCode = null,
+                errorMessage = "Foreground usage state cannot be verified safely (UNKNOWN); re-freeze cancelled as precaution",
+                capabilityUsed = "USAGE_PROTECTION",
+                executionMode = connectionManager.state.value.executionMode
+            )
+            return false
+        }
+
+        // 5. Cancellation check D: critical or excluded app
+        val protection = criticalAppProtector.checkProtection(packageName)
+        if (protection.isProtected) {
+            operationManager.recordPassiveResult(
+                packageName = packageName,
+                operationType = "REAPPLY_CHECK",
+                previousState = "PROTECTED",
+                newState = "CANCELLED_PROTECTED",
+                outcome = OperationOutcome.BLOCKED,
+                exitCode = null,
+                errorMessage = "Application is protected or excluded: ${protection.reason}",
+                capabilityUsed = "CRITICAL_APP_PROTECTION",
+                executionMode = connectionManager.state.value.executionMode
+            )
+            return false
+        }
+
+        // 6. Avoid repeated commands if already frozen/suspended in Android
+        val realState = resolveFreezeState(packageName)
         val mode = runCatching { AppControlMode.valueOf(entry.mode) }.getOrDefault(AppControlMode.SLEEP)
+
+        if (realState == AppFreezeState.FROZEN && mode == AppControlMode.FREEZE_DISABLE) {
+            restrictedAppDao.upsert(entry.copy(isCurrentlyRestricted = true))
+            return true
+        }
+        if (realState == AppFreezeState.SUSPENDED && mode == AppControlMode.FREEZE_SUSPEND) {
+            restrictedAppDao.upsert(entry.copy(isCurrentlyRestricted = true))
+            return true
+        }
+
         return restrictApp(
             packageName = entry.packageName,
             userId = entry.userId,

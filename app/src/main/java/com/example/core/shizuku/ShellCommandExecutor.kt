@@ -28,8 +28,13 @@ class ShellCommandExecutor(
 ) {
     private val execMutex = Mutex()
     private val json = Json { ignoreUnknownKeys = true }
+    @androidx.annotation.VisibleForTesting
+    var testExecutionHandler: ((CommandAllowlist.ShellOperation) -> ShellExecutionResult)? = null
 
     suspend fun execute(operation: CommandAllowlist.ShellOperation): ShellExecutionResult {
+        testExecutionHandler?.let { handler ->
+            return handler(operation)
+        }
         val argv = try {
             operation.buildArgv().toTypedArray()
         } catch (t: Throwable) {

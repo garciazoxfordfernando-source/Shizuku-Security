@@ -28,6 +28,7 @@ class OperationManager(
         operationType: String,
         capabilityUsed: String,
         executionModeProvider: () -> ExecutionMode,
+        timeoutMs: Long = 45_000L,
         block: suspend () -> Pair<ManagedOperationReport, T>
     ): T? {
         if (packageName != null) {
@@ -39,23 +40,41 @@ class OperationManager(
         }
 
         return try {
-            systemOpMutex.withLock {
-                val (report, value) = block()
+            kotlinx.coroutines.withTimeoutOrNull(timeoutMs) {
+                systemOpMutex.withLock {
+                    val (report, value) = block()
+                    operationLogDao.insert(
+                        OperationLogEntity(
+                            timestamp = System.currentTimeMillis(),
+                            packageName = packageName,
+                            operationType = operationType,
+                            previousState = report.previousState,
+                            newState = report.newState,
+                            outcome = report.outcome.name,
+                            exitCode = report.exitCode,
+                            errorMessage = report.errorMessage,
+                            capabilityUsed = capabilityUsed,
+                            executionMode = executionModeProvider().name
+                        )
+                    )
+                    value
+                }
+            } ?: run {
                 operationLogDao.insert(
                     OperationLogEntity(
                         timestamp = System.currentTimeMillis(),
                         packageName = packageName,
                         operationType = operationType,
-                        previousState = report.previousState,
-                        newState = report.newState,
-                        outcome = report.outcome.name,
-                        exitCode = report.exitCode,
-                        errorMessage = report.errorMessage,
+                        previousState = "active",
+                        newState = "timeout",
+                        outcome = OperationOutcome.SYSTEM_ERROR.name,
+                        exitCode = null,
+                        errorMessage = "System operation timed out after ${timeoutMs}ms",
                         capabilityUsed = capabilityUsed,
                         executionMode = executionModeProvider().name
                     )
                 )
-                value
+                null
             }
         } catch (c: CancellationException) {
             operationLogDao.insert(
@@ -73,6 +92,22 @@ class OperationManager(
                 )
             )
             throw c
+        } catch (e: Exception) {
+            operationLogDao.insert(
+                OperationLogEntity(
+                    timestamp = System.currentTimeMillis(),
+                    packageName = packageName,
+                    operationType = operationType,
+                    previousState = "active",
+                    newState = "error",
+                    outcome = OperationOutcome.SYSTEM_ERROR.name,
+                    exitCode = null,
+                    errorMessage = e.message ?: "Unexpected system operation error",
+                    capabilityUsed = capabilityUsed,
+                    executionMode = executionModeProvider().name
+                )
+            )
+            null
         } finally {
             if (packageName != null) {
                 synchronized(activePackageLock) {

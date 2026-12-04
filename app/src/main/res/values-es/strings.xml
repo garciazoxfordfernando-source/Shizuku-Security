@@ -129,6 +129,11 @@
     <string name="sleep_freeze_enable_floating">Activar menú flotante</string>
     <string name="sleep_freeze_enable_reinstall">Recordar reglas al desinstalar</string>
     <string name="sleep_freeze_temp_wake">Activar temp.</string>
+    <string name="auto_freeze_title">Congelamiento automático periódico</string>
+    <string name="auto_freeze_subtitle">Ejecuta una pasada cada seis horas para congelar hasta cinco aplicaciones inactivas con icono de usuario. Desactivado por defecto.</string>
+    <string name="auto_freeze_enable_switch">Activar congelamiento automático (6h)</string>
+    <string name="temporary_bypass_title">Duración de apertura manual</string>
+    <string name="temporary_bypass_subtitle">Periodo durante el cual una app reactivada manualmente no volverá a congelarse (por defecto: 60s).</string>
 
     <!-- Historial y ajustes -->
     <string name="settings_theme">Apariencia</string>

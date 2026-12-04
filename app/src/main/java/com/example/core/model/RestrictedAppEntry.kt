@@ -11,7 +11,8 @@ data class RestrictedAppEntry(
     val isCurrentlyRestricted: Boolean,
     val temporaryBypassUntil: Long,
     val lastAppliedAt: Long,
-    val rememberOnReinstall: Boolean
+    val rememberOnReinstall: Boolean,
+    val currentFreezeState: AppFreezeState = AppFreezeState.INACTIVE
 )
 
 data class InstalledAppInfo(

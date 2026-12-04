@@ -68,6 +68,8 @@ fun SleepFreezeScreen(
     onDeleteReinstallRule: (String) -> Unit,
     onSetAutoRestrictEnabled: (Boolean) -> Unit,
     onSetAutoRestrictDelay: (Int) -> Unit,
+    onSetAutoFreezeEnabled: (Boolean) -> Unit,
+    onSetTemporaryBypassDuration: (Int) -> Unit,
     onSetRememberRulesGlobal: (Boolean) -> Unit,
     onToggleFloatingMenu: (Boolean) -> Unit,
     onSetFloatingMenuDelay: (Int) -> Unit
@@ -153,6 +155,48 @@ fun SleepFreezeScreen(
                     value = preferences.autoRestrictDelaySeconds.toFloat(),
                     onValueChange = { onSetAutoRestrictDelay(it.toInt()) },
                     valueRange = 5f..300f
+                )
+            }
+        }
+
+        // Periodic Auto-Freeze (6h)
+        item {
+            SectionCard(
+                title = stringResource(R.string.auto_freeze_title),
+                icon = Icons.Filled.AutoMode,
+                subtitle = stringResource(R.string.auto_freeze_subtitle)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(stringResource(R.string.auto_freeze_enable_switch), style = MaterialTheme.typography.titleSmall)
+                    Switch(
+                        checked = preferences.autoFreezeEnabled,
+                        onCheckedChange = onSetAutoFreezeEnabled,
+                        modifier = Modifier.testTag("auto_freeze_switch")
+                    )
+                }
+            }
+        }
+
+        // Manual Wake Grace Period
+        item {
+            SectionCard(
+                title = stringResource(R.string.temporary_bypass_title),
+                icon = Icons.Filled.Restore,
+                subtitle = stringResource(R.string.temporary_bypass_subtitle)
+            ) {
+                Text(
+                    text = "Current grace period: ${preferences.temporaryBypassDurationSeconds} seconds",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Slider(
+                    value = preferences.temporaryBypassDurationSeconds.toFloat(),
+                    onValueChange = { onSetTemporaryBypassDuration(it.toInt()) },
+                    valueRange = 10f..600f,
+                    modifier = Modifier.testTag("temporary_bypass_slider")
                 )
             }
         }
@@ -276,10 +320,20 @@ fun SleepFreezeScreen(
             }
         } else {
             items(restrictedApps, key = { it.packageName }) { entry ->
+                val now = System.currentTimeMillis()
+                val isBypassActive = entry.temporaryBypassUntil > now
+                val remainingSec = if (isBypassActive) (entry.temporaryBypassUntil - now) / 1000L else 0L
+                val statusText = if (isBypassActive) {
+                    "Awake (${remainingSec}s grace remaining)"
+                } else if (entry.isCurrentlyRestricted) {
+                    entry.currentFreezeState.name
+                } else {
+                    "Unrestricted"
+                }
                 SectionCard(
                     title = entry.appLabel,
                     icon = Icons.Filled.Lock,
-                    subtitle = "${entry.packageName} • Status: ${if (entry.isCurrentlyRestricted) entry.mode.name else "Temporarily Awake"}"
+                    subtitle = "${entry.packageName} • State: $statusText • Rule: ${entry.mode.name}"
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),

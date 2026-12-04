@@ -19,24 +19,25 @@ class BootReceiver : BroadcastReceiver() {
         val pending: PendingResult? = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
-                app.container.shizukuConnectionManager.refreshStatus()
-                val prefs = app.container.preferencesStore.preferencesFlow.first()
-                app.container.foregroundAppWatcher.syncPeriodicMonitor(prefs.autoRestrictOnExitEnabled)
-
-                // Reconcile persisted restricted entries with actually installed packages
-                val entries = app.container.database.restrictedAppDao().getAll()
-                for (entry in entries) {
-                    val stillInstalled = runCatching {
-                        context.packageManager.getPackageInfo(entry.packageName, 0)
-                        true
-                    }.getOrDefault(false)
-                    if (!stillInstalled) {
-                        app.container.database.restrictedAppDao().deleteByPackage(entry.packageName)
-                    }
-                }
+                handleBoot(app)
             } finally {
                 pending?.finish()
             }
         }
+    }
+
+    suspend fun handleBoot(app: ShizukuSecurityApp) {
+        // 1. Refresh Shizuku status safely without assuming connection
+        app.container.shizukuConnectionManager.refreshStatus()
+
+        // 2. Read user preferences and sync workers without running unverified privileged actions
+        val prefs = app.container.preferencesStore.preferencesFlow.first()
+        app.container.foregroundAppWatcher.syncPeriodicMonitor(prefs.autoRestrictOnExitEnabled)
+        AutoFreezeWorker.syncPeriodicWorker(app, prefs.autoFreezeEnabled)
+
+        // 3. Reconcile persisted database states with actual Android package manager status
+        // Preserves user preferences and protection rules; avoids mass unfreezing and avoids
+        // executing privileged operations before Shizuku availability is verified.
+        app.container.appLifecycleController.reconcileRealState()
     }
 }

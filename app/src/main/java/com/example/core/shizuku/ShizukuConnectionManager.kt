@@ -135,7 +135,17 @@ class ShizukuConnectionManager(
         refreshStatus()
     }
 
+    @Volatile
+    private var isTestOverride = false
+
+    @androidx.annotation.VisibleForTesting
+    fun setTestingState(testingState: ShizukuConnectionState) {
+        isTestOverride = true
+        _state.value = testingState
+    }
+
     fun refreshStatus() {
+        if (isTestOverride) return
         val installed = isPackageInstalled(SHIZUKU_PACKAGE)
         val binderAlive = runCatching { Shizuku.pingBinder() }.getOrDefault(false)
         val version = if (binderAlive) runCatching { Shizuku.getVersion() }.getOrDefault(-1) else -1
